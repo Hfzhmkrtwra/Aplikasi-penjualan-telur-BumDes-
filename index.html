@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Telur Segar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="screen active">
+        <div class="loading-content">
+            <div class="logo">
+                <i class="fas fa-egg"></i>
+                <h1>Toko Telur Segar</h1>
+            </div>
+            <div class="loading-animation">
+                <div class="egg-image">
+                    <i class="fas fa-egg"></i>
+                </div>
+                <div class="loading-bar">
+                    <div class="progress"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Halaman Utama -->
+    <div id="main-page" class="screen">
+        <header>
+            <div class="logo">
+                <i class="fas fa-egg"></i>
+                <h1>Toko Telur Segar</h1>
+            </div>
+            <div class="nav-icons">
+                <i class="fas fa-shopping-cart" id="cart-icon"></i>
+                <i class="fas fa-plus" id="admin-icon"></i>
+            </div>
+        </header>
+        
+        <main>
+            <div class="products-container">
+                <h2>Produk Kami</h2>
+                <div id="products-list" class="products-grid">
+                    <!-- Produk akan dimuat dari Firestore -->
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Halaman Detail Produk -->
+    <div id="product-detail" class="screen">
+        <header>
+            <i class="fas fa-arrow-left" id="back-from-detail"></i>
+            <h2>Detail Produk</h2>
+            <div class="nav-icons">
+                <i class="fas fa-shopping-cart" id="cart-icon-detail"></i>
+            </div>
+        </header>
+        
+        <main>
+            <div id="product-detail-content">
+                <!-- Detail produk akan dimuat di sini -->
+            </div>
+        </main>
+    </div>
+    
+    <!-- Halaman Keranjang -->
+    <div id="cart-page" class="screen">
+        <header>
+            <i class="fas fa-arrow-left" id="back-from-cart"></i>
+            <h2>Keranjang Belanja</h2>
+            <div class="nav-icons"></div>
+        </header>
+        
+        <main>
+            <div id="cart-content">
+                <div id="cart-items">
+                    <!-- Item keranjang akan dimuat di sini -->
+                </div>
+                <div class="cart-total">
+                    <h3>Total: <span id="total-price">Rp 0</span></h3>
+                </div>
+                <button id="checkout-btn" class="btn-primary">Checkout</button>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Halaman Pelanggan -->
+    <div id="customer-page" class="screen">
+        <header>
+            <i class="fas fa-arrow-left" id="back-from-customer"></i>
+            <h2>Data Pelanggan</h2>
+            <div class="nav-icons"></div>
+        </header>
+        
+        <main>
+            <form id="customer-form">
+                <div class="form-group">
+                    <label for="customer-name">Nama Lengkap</label>
+                    <input type="text" id="customer-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="customer-address">Alamat Lengkap</label>
+                    <textarea id="customer-address" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="customer-phone">No. Telepon</label>
+                    <input type="tel" id="customer-phone" required>
+                </div>
+                
+                <div class="payment-methods">
+                    <h3>Metode Pembayaran</h3>
+                    <div class="payment-option">
+                        <input type="radio" id="cod" name="payment" value="COD" checked>
+                        <label for="cod">COD (Cash on Delivery)</label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" id="bca" name="payment" value="BCA">
+                        <label for="bca">Transfer Bank BCA</label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" id="mandiri" name="payment" value="Mandiri">
+                        <label for="mandiri">Transfer Bank Mandiri</label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" id="bri" name="payment" value="BRI">
+                        <label for="bri">Transfer Bank BRI</label>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-shopping-bag"></i> Beli Sekarang
+                    </button>
+                    <button type="button" id="cancel-order" class="btn-secondary">
+                        <i class="fas fa-times"></i> Batalkan Pembelian
+                    </button>
+                </div>
+            </form>
+        </main>
+    </div>
+    
+    <!-- Halaman Struk -->
+    <div id="receipt-page" class="screen">
+        <header>
+            <h2>Struk Pembelian</h2>
+            <div class="nav-icons">
+                <i class="fas fa-print" id="print-receipt"></i>
+            </div>
+        </header>
+        
+        <main>
+            <div id="receipt-content" class="receipt">
+                <!-- Struk akan diisi oleh JavaScript -->
+            </div>
+            <button id="back-to-home" class="btn-primary">
+                <i class="fas fa-home"></i> Kembali ke Beranda
+            </button>
+        </main>
+    </div>
+    
+    <!-- Halaman Admin -->
+    <div id="admin-page" class="screen">
+        <header>
+            <i class="fas fa-arrow-left" id="back-from-admin"></i>
+            <h2>Tambah Stok Telur</h2>
+            <div class="nav-icons"></div>
+        </header>
+        
+        <main>
+            <form id="add-product-form">
+                <div class="form-group">
+                    <label for="product-name">Nama Produk</label>
+                    <input type="text" id="product-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-price">Harga (per kg)</label>
+                    <input type="number" id="product-price" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-description">Keterangan</label>
+                    <textarea id="product-description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="product-stock">Stok (kg)</label>
+                    <input type="number" id="product-stock" required>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-plus"></i> Tambah Produk
+                </button>
+            </form>
+            
+            <div class="existing-products">
+                <h3>Produk yang Tersedia</h3>
+                <div id="admin-products-list">
+                    <!-- Daftar produk untuk admin akan dimuat di sini -->
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>
